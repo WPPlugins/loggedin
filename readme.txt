@@ -4,7 +4,7 @@ Tags: active logins, loggedin, login, logout, limit active logins, login limit, 
 Donate link: https://paypal.me/JoelCJ
 Requires at least: 4.0
 Tested up to: 5.5
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -131,7 +131,7 @@ function loggedin_bypass_roles( $prevent, $user_id ) {
 
     $roles = ! empty( $user->roles ) ? $user->roles : array();
 
-    return ! empty( array_intersect( $roles, $whitelist ) );
+    return ! empty( array_intersect( $roles, $allowed_roles ) );
 }
 
 add_filter( 'loggedin_bypass', 'loggedin_bypass_roles', 10, 2 );
@@ -151,6 +151,12 @@ Bug reports are always welcome - [report here](https://duckdev.com/support/).
 
 
 == Changelog ==
+
+= 1.3.0 (28/08/2020) =
+
+**👌 Improvements**
+
+* Improved "Allow" logic to check only after password check.
 
 = 1.2.0 (07/06/2019) =
 
@@ -185,8 +191,8 @@ Bug reports are always welcome - [report here](https://duckdev.com/support/).
 
 == Upgrade Notice ==
 
-= 1.2.0 (07/06/2019) =
+= 1.2.0 (28/08/2020) =
 
-**📦 New**
+**📦 Improvements**
 
-* Added ability to choose login logic.
+* Improved "Allow" logic to check only after password check.
