@@ -3,8 +3,8 @@ Contributors: joelcj91,duckdev
 Tags: login, logout, limit, sessions, user login
 Donate link: https://paypal.me/JoelCJ
 Requires at least: 5.0
-Tested up to: 6.9
-Stable tag: 2.0.3
+Tested up to: 7.0
+Stable tag: 2.0.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -28,6 +28,8 @@ Loggedin is a lightweight WordPress plugin that lets you easily limit the number
 Enhance LoggedIn's functionality with these simple yet powerful [add-ons](https://duckdev.com/addons/loggedin/).
 
 * **[Limit Per User](https://duckdev.com/addon/limit-per-user/)**: For more granular control, the Limit Per User addon allows you to set specific login limits for individual users, overriding the global settings. This is perfect for offering different tiers of access or special privileges.
+
+* **[Limit Per Role](https://duckdev.com/addon/limit-per-role/)**: For flexible, group-based control, the Limit Per Role addon allows you to set specific login limits for individual roles, overriding the global settings. This is perfect for managing access across different user groups or membership tiers.
 
 * **[Real-time Logout](https://duckdev.com/addon/real-time-logout/)**: This add-on ensures a truly seamless experience by checking for logouts in real time. When a user's session is terminated in the background due to a login limit, the add-on will automatically refresh their page, instantly restricting access.
 
@@ -122,6 +124,16 @@ add_filter( 'loggedin_bypass', 'loggedin_bypass_roles', 10, 2 );
 
 == Changelog ==
 
+= 2.0.4 (02/01/2026) =
+
+**👌 Improvements**
+
+* Review notice check.
+
+**🐛 Bug Fixes**
+
+* Invalid nonce action prevents notices from being dismissed.
+
 = 2.0.3 (09/12/2025) =
 
 **👌 Improvements**
@@ -206,8 +218,12 @@ add_filter( 'loggedin_bypass', 'loggedin_bypass_roles', 10, 2 );
 
 == Upgrade Notice ==
 
-= 2.0.3 (09/12/2025) =
+= 2.0.4 (02/01/2026) =
 
 **👌 Improvements**
 
-* Remove debug code.
+* Review notice check.
+
+**🐛 Bug Fixes**
+
+* Invalid nonce action prevents notices from being dismissed.
