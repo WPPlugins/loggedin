@@ -1,19 +1,21 @@
-=== Loggedin - Limit Concurrent Sessions ===
-Contributors: joelcj91,duckdev
-Tags: concurrent login, login limit, prevent account sharing, user sessions, force logout
+=== Loggedin - Session Manager, Limit Concurrent Logins & Force Logout ===
+Contributors: joelcj91,duckdev,foxelabs
+Tags: concurrent login, login limit, prevent account sharing, session management, force logout
 Donate link: https://paypal.me/JoelCJ
 Requires at least: 6.0
-Tested up to: 7.0
-Stable tag: 3.0.2
+Tested up to: 7.1
+Stable tag: 3.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Limit concurrent user logins in WordPress, stop account sharing, force logout active sessions, and pick what happens when the cap is hit.
+WordPress session manager — limit concurrent user logins, stop account sharing, force logout active sessions, and manage every signed-in device.
 
 == Description ==
 
-**Loggedin** caps the number of simultaneous WordPress sessions a user account is allowed to hold. When the cap is reached, you choose what happens next — log out the oldest device, log out every other device, or block the new login outright. It's the lightweight, no-bloat way to stop account sharing on membership sites, LMS courses, paid communities, and any WordPress install where one paid account shouldn't be open on five devices at once.
+**Loggedin** is a session manager for WordPress — it gives you control over the login sessions your users hold, and the tools to end them when you need to.
+
+At its core, Loggedin caps the number of simultaneous WordPress sessions a user account is allowed to hold. When the cap is reached, you choose what happens next — log out the oldest device, log out every other device, or block the new login outright. It's the lightweight, no-bloat way to stop account sharing on membership sites, LMS courses, paid communities, and any WordPress install where one paid account shouldn't be open on five devices at once.
 
 The plugin hooks straight into WordPress's standard authentication pipeline and uses the native `WP_Session_Tokens` API, so it works on every host, with every theme, and alongside every login plugin you might already run. No cron jobs, no background polling, no third-party services.
 
@@ -40,11 +42,13 @@ There's a one-click **Force Logout** panel in the admin to clear every session f
 
 ### Features
 
+* **Session management from the dashboard** — Inspect and end user sessions from **Users → Loggedin**, or from WP-CLI. Add the Active Sessions add-on for a live, sortable view of every signed-in user and device.
 * **Global concurrent-login limit** — Pick any number from 1 upwards as the per-user cap.
 * **Three built-in modes** — Logout Oldest (kick the user's oldest device, keep the rest), Logout All (the new login becomes the only active session), or Block New (reject the login and show an error on wp-login).
 * **Admin Force Logout** — Type a user ID, email, or username and clear every active session for that user in one click.
 * **Works with any session storage** — Uses the standard `WP_Session_Tokens` API. Stock WordPress, Redis, Memcached — all supported (the Logout Oldest mode needs the default user-meta storage; the other modes work everywhere).
 * **Customizable error message** — Override the message shown when a login is blocked, via a single filter.
+* **WP-CLI support** — Inspect and destroy user sessions and read or write settings from the command line: `wp loggedin sessions list <user>`, `wp loggedin sessions destroy <user>`, `wp loggedin settings set maximum 3`. Ideal for bulk operations, deploy scripts and headless installs.
 * **Built for developers** — Every decision passes through documented PHP hooks and filters. Override the cap per user / role / capability, exempt service accounts, audit force-logouts, or splice the plugin into your own auth pipeline. Full hook reference in the [developer docs](https://docs.duckdev.com/loggedin/developer-docs).
 * **Lightweight** — No cron, no background polling, no remote calls. The whole plugin runs at the moment a login happens.
 * **Translation-ready** — Loaded with the WordPress i18n APIs; contribute translations on WordPress.org.
@@ -62,7 +66,8 @@ Extend Loggedin with these official [add-ons](https://duckdev.com/addons/loggedi
 
 * [Getting started](https://docs.duckdev.com/loggedin/getting-started)
 * [General settings](https://docs.duckdev.com/loggedin/general-settings)
-* [Force Logout (Manage Sessions)](https://docs.duckdev.com/loggedin/manage-sessions)
+* [Force Logout (Manage Sessions)](https://docs.duckdev.com/loggedin/force-logout)
+* [WP-CLI commands](https://docs.duckdev.com/loggedin/wp-cli)
 * [Add-ons overview](https://docs.duckdev.com/loggedin/addons/)
 * [Developer docs — hooks, filters, REST](https://docs.duckdev.com/loggedin/developer-docs)
 
@@ -81,6 +86,18 @@ _GitHub is for bug reports and development-related issues only. For end-user sup
 That's it. The default — limit of `1`, **Logout All** mode — already prevents account sharing on a fresh install.
 
 == Frequently Asked Questions ==
+
+= Is Loggedin a full session manager? =
+
+It manages the sessions WordPress already creates, rather than replacing WordPress's session handling. Here's exactly what's in the free plugin:
+
+* **Limit** how many sessions an account can hold at once, and choose what happens when the limit is reached.
+* **Force logout** every session for any user, from the admin or from WP-CLI.
+* **Inspect** a user's active sessions — login time, expiry, IP and device — via `wp loggedin sessions list`.
+
+For a live, sortable view of every signed-in user across the site, with per-device detail and one-click sign-out, add the [Active Sessions](https://duckdev.com/addon/loggedin-active-sessions/) add-on. Idle timeouts and login alerts are on the roadmap as add-ons too.
+
+If all you need is to cap concurrent logins and stop account sharing, the free plugin does that on its own — no add-on required.
 
 = Will this stop users from sharing their WordPress password? =
 
@@ -125,13 +142,13 @@ The duration of a WordPress login session is controlled by WordPress, not Logged
 
 Customize the duration with the standard `auth_cookie_expiration` filter:
 
-<pre lang="php">
+```php
 function custom_auth_cookie_expiration( $expire ) {
     return MONTH_IN_SECONDS; // 30 days for every login.
 }
 
 add_filter( 'auth_cookie_expiration', 'custom_auth_cookie_expiration' );
-</pre>
+```
 
 = What if a user has reached the limit but doesn't know which devices are active? =
 
@@ -145,6 +162,12 @@ Administrators can force-logout every session for the user from the dashboard:
 
 Yes for the **Logout All** and **Block New** modes — both go through the standard `WP_Session_Tokens` API, which respects whatever storage backend WordPress is configured to use. The **Logout Oldest** mode needs the default user-meta storage because the WP API doesn't expose a "drop the oldest" primitive; pick Logout All instead if your sessions live elsewhere.
 
+= Does Loggedin support WP-CLI? =
+
+Yes, since 3.1.0. Every command lives under `wp loggedin` — `wp loggedin sessions` lists, counts and destroys a user's active sessions, and `wp loggedin settings` reads and writes the plugin settings. Destructive commands prompt for confirmation unless you pass `--yes`.
+
+See the [WP-CLI documentation](https://docs.duckdev.com/loggedin/wp-cli) for the full command reference, options and scripting examples, or run `wp help loggedin` in your terminal.
+
 = Is Loggedin GDPR-compliant? =
 
 Loggedin stores no personal data itself. It only counts and manipulates WordPress session tokens that already exist in your database via the standard `WP_Session_Tokens` API. No external services are called, no telemetry is sent.
@@ -157,11 +180,11 @@ No. The work Loggedin does on each login is one query for the user's existing se
 
 Yes, via the `loggedin_error_message` filter:
 
-<pre lang="php">
+```php
 add_filter( 'loggedin_error_message', function ( $message ) {
     return 'Your account is already signed in elsewhere. Sign out from another device to continue.';
 } );
-</pre>
+```
 
 See the [developer docs](https://docs.duckdev.com/loggedin/developer-docs) for every filter and action the plugin exposes.
 
@@ -171,6 +194,15 @@ See the [developer docs](https://docs.duckdev.com/loggedin/developer-docs) for e
 2. **Force Logout** — admin Force Logout panel.
 
 == Changelog ==
+
+= 3.1.0 =
+* New: WP-CLI support — manage Loggedin from the command line with `wp loggedin sessions` (list, count, destroy) and `wp loggedin settings` (list, get, set). Run `wp help loggedin` for the full reference.
+* New: `wp loggedin sessions destroy <user> --token=<hash>` signs a user out of a single device instead of all of them.
+* New: `loggedin_cli_init` action so add-ons can register their own subcommands under the `wp loggedin` namespace.
+* New: `loggedin_destroy_session` action fired when an individual session is destroyed.
+* Improve: Renamed to "Loggedin - Session Manager, Limit Concurrent Logins & Force Logout" to reflect the plugin's broader scope. Nothing about the concurrent-login limiting has changed — same settings, same behaviour, same plugin.
+* Improve: The CLI refuses to write a setting the sanitizer would reject, so a typo can no longer silently reset your login logic to the default.
+* Improve: CLI commands are only loaded on WP-CLI requests — a normal page load doesn't pay for them.
 
 = 3.0.2 =
 * New: Review-request notice restored, powered by the `duckdev/wp-review-notice` library and scoped to the Loggedin settings screen with a 7-day delay.
@@ -196,22 +228,9 @@ See the [developer docs](https://docs.duckdev.com/loggedin/developer-docs) for e
 * Improve: Comprehensive sanitisation pass across every input and option write path.
 * Improve: PHP 7.4 is now the minimum supported version.
 
-= 2.0.4 =
-* Improve: Review-notice scheduling now respects the dismiss state on every admin page load.
-* Fix: Invalid nonce action prevented review notices from being dismissed.
-
-= 2.0.3 =
-* Improve: Removed leftover debug code that shipped accidentally in 2.0.2.
-
 For the full release history, see the [changelog](https://docs.duckdev.com/loggedin/changelog).
 
 == Upgrade Notice ==
 
-= 3.0.2 =
-Brings back the wp.org review prompt (now scoped to the Loggedin settings screen), migrates any prior dismiss state so existing users are not re-prompted, and tightens the admin layout so notices sit inside the page column.
-
-= 3.0.1 =
-A maintenance release that fixes the v2→v3 settings migration and adds the JS extension points the new Active Sessions addon hooks into.
-
-= 3.0.0 =
-A major release with a brand-new React admin, REST API, add-ons catalogue with in-dashboard license management and a documented hook surface. Back up your database before updating.
+= 3.1.0 =
+Adds WP-CLI support — list, count and destroy user sessions and read or write plugin settings from the command line. No changes to existing behaviour.
